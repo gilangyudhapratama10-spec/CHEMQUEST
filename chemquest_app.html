@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e1a;--bg2:#111827;--bg3:#1a2235;--bg4:#1e2d42;
+  --accent:#00d4ff;--accent2:#7c3aed;--accent3:#10b981;--accent4:#f59e0b;--accent5:#ef4444;
+  --text:#e2e8f0;--text2:#94a3b8;--border:rgba(0,212,255,0.15);
+  --card-glow:0 0 20px rgba(0,212,255,0.08);
+}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;overflow-x:hidden}
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--dur,3s) infinite}
+@keyframes twinkle{0%,100%{opacity:0.2}50%{opacity:0.8}}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-family:'Orbitron',monospace;font-size:1.25rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{padding:6px 14px;border-radius:8px;border:none;background:transparent;color:var(--text2);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s}
+.nav-tab.active,.nav-tab:hover{background:rgba(0,212,255,0.1);color:var(--accent)}
+.xp-bar-nav{display:flex;align-items:center;gap:10px;font-size:13px}
+.xp-label{color:var(--accent);font-weight:700}
+.xp-track{width:100px;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:3px;width:62%;transition:width 0.5s}
+
+/* MAIN LAYOUT */
+.main{position:relative;z-index:1;padding:1.5rem;max-width:1100px;margin:0 auto}
+
+/* HERO STRIP */
+.hero{background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(0,212,255,0.08));border:1px solid var(--border);border-radius:16px;padding:1.5rem 2rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.hero-left h1{font-family:'Orbitron',monospace;font-size:1.6rem;font-weight:900;color:#fff;margin-bottom:4px}
+.hero-left p{color:var(--text2);font-size:14px}
+.hero-stats{display:flex;gap:1.5rem}
+.hstat{text-align:center}
+.hstat-val{font-size:1.4rem;font-weight:700;color:var(--accent);font-family:'Orbitron',monospace}
+.hstat-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:1.25rem}
+
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;box-shadow:var(--card-glow)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.card-title{font-size:14px;font-weight:600;color:var(--text);text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.card-badge{font-size:11px;padding:3px 8px;border-radius:20px;font-weight:600}
+.badge-cyan{background:rgba(0,212,255,0.15);color:var(--accent)}
+.badge-purple{background:rgba(124,58,237,0.2);color:#a78bfa}
+.badge-green{background:rgba(16,185,129,0.15);color:var(--accent3)}
+.badge-amber{background:rgba(245,158,11,0.15);color:var(--accent4)}
+.badge-red{background:rgba(239,68,68,0.15);color:var(--accent5)}
+
+/* QUEST LIST */
+.quest-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg3);border-radius:10px;margin-bottom:8px;border:1px solid transparent;cursor:pointer;transition:all 0.2s}
+.quest-item:hover{border-color:var(--border);background:var(--bg4)}
+.quest-item.active-q{border-color:rgba(0,212,255,0.3);background:rgba(0,212,255,0.05)}
+.quest-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.qi-cyan{background:rgba(0,212,255,0.15)}
+.qi-purple{background:rgba(124,58,237,0.15)}
+.qi-green{background:rgba(16,185,129,0.15)}
+.qi-amber{background:rgba(245,158,11,0.15)}
+.quest-info{flex:1;min-width:0}
+.quest-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.quest-sub{font-size:11px;color:var(--text2)}
+.quest-reward{font-size:12px;color:var(--accent4);font-weight:700;white-space:nowrap}
+.prog-bar{height:4px;background:var(--bg);border-radius:2px;margin-top:6px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width 0.5s}
+.pf-cyan{background:var(--accent)}
+.pf-purple{background:#7c3aed}
+.pf-green{background:var(--accent3)}
+.pf-amber{background:var(--accent4)}
+
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;margin-bottom:6px;background:var(--bg3)}
+.lb-row.me{background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.2)}
+.lb-rank{font-size:16px;font-weight:900;font-family:'Orbitron',monospace;width:28px;text-align:center;color:var(--text2)}
+.lb-rank.gold{color:#fbbf24}
+.lb-rank.silver{color:#94a3b8}
+.lb-rank.bronze{color:#cd7c4e}
+.lb-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.lb-name{flex:1;font-size:13px;font-weight:500}
+.lb-name small{display:block;font-size:11px;color:var(--text2)}
+.lb-pts{font-size:14px;font-weight:700;color:var(--accent);font-family:'Orbitron',monospace}
+
+/* BADGES */
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.badge-card{background:var(--bg3);border-radius:10px;padding:12px 8px;text-align:center;border:1px solid transparent;cursor:pointer;transition:all 0.2s}
+.badge-card:hover{border-color:var(--border)}
+.badge-card.locked{opacity:0.4;filter:grayscale(0.7)}
+.badge-emoji{font-size:28px;display:block;margin-bottom:6px}
+.badge-name{font-size:11px;font-weight:600;color:var(--text)}
+.badge-desc{font-size:10px;color:var(--text2);margin-top:2px}
+
+/* DAILY CHALLENGE */
+.challenge-box{background:linear-gradient(135deg,rgba(124,58,237,0.12),rgba(0,212,255,0.06));border:1px solid rgba(124,58,237,0.3);border-radius:12px;padding:1.25rem}
+.challenge-q{font-size:15px;font-weight:500;line-height:1.5;margin-bottom:1rem;color:#fff}
+.challenge-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt-btn{padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:var(--bg3);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;text-align:left}
+.opt-btn:hover{background:var(--bg4);border-color:var(--border)}
+.opt-btn.correct{background:rgba(16,185,129,0.2);border-color:rgba(16,185,129,0.5);color:var(--accent3)}
+.opt-btn.wrong{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:var(--accent5)}
+.timer-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.timer-display{font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:700;color:var(--accent4)}
+.streak-badge{display:flex;align-items:center;gap:6px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;color:var(--accent4)}
+
+/* LEVEL PROGRESS */
+.level-path{display:flex;align-items:center;gap:0;margin-top:8px;overflow-x:auto;padding:4px 0}
+.lv-node{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:60px}
+.lv-circle{width:40px;height:40px;border-radius:50%;border:2px solid var(--bg4);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:'Orbitron',monospace;position:relative;cursor:pointer;transition:all 0.2s}
+.lv-circle.done{background:rgba(0,212,255,0.15);border-color:var(--accent);color:var(--accent)}
+.lv-circle.current{background:rgba(124,58,237,0.3);border-color:#7c3aed;color:#a78bfa;box-shadow:0 0 12px rgba(124,58,237,0.4)}
+.lv-circle.locked{opacity:0.35}
+.lv-label{font-size:10px;color:var(--text2);text-align:center;max-width:56px;line-height:1.2}
+.lv-connector{flex:1;height:2px;background:var(--bg4);min-width:12px;margin-bottom:20px}
+.lv-connector.done{background:rgba(0,212,255,0.3)}
+
+/* MOLECULE VIZ */
+.molecule{display:flex;align-items:center;justify-content:center;padding:1rem 0;gap:0}
+.atom{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;position:relative;cursor:pointer;transition:transform 0.2s}
+.atom:hover{transform:scale(1.1)}
+.atom-O{background:rgba(239,68,68,0.25);border:2px solid rgba(239,68,68,0.5);color:#fca5a5}
+.atom-H{background:rgba(148,163,184,0.2);border:2px solid rgba(148,163,184,0.3);color:#cbd5e1;width:36px;height:36px;font-size:11px}
+.atom-C{background:rgba(30,30,30,0.6);border:2px solid rgba(100,100,100,0.5);color:#94a3b8}
+.bond{width:20px;height:2px;background:rgba(255,255,255,0.2);margin:0 -2px;align-self:center}
+.double-bond{display:flex;flex-direction:column;gap:4px;align-self:center;margin:0 2px}
+.double-bond span{width:16px;height:2px;background:rgba(255,255,255,0.2);display:block}
+
+/* POINTS FLASH */
+@keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-50px)}}
+.pts-flash{position:fixed;font-family:'Orbitron',monospace;font-size:20px;font-weight:900;color:#fbbf24;pointer-events:none;z-index:9999;animation:floatUp 1.2s forwards}
+
+/* NOTIFICATION */
+.notif{position:fixed;top:70px;right:1.5rem;z-index:200;background:var(--bg2);border:1px solid rgba(16,185,129,0.4);border-radius:12px;padding:12px 16px;max-width:280px;transform:translateX(120%);transition:transform 0.3s;box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+.notif.show{transform:translateX(0)}
+.notif-title{font-size:13px;font-weight:700;color:var(--accent3);margin-bottom:2px}
+.notif-msg{font-size:12px;color:var(--text2)}
+
+/* SECTION TABS */
+.page{display:none}
+.page.active{display:block}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<nav>
+  <div class="logo">⚗ CHEMQUEST</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button class="nav-tab" onclick="showPage('quests',this)">Quest</button>
+    <button class="nav-tab" onclick="showPage('challenge',this)">Tantangan</button>
+    <button class="nav-tab" onclick="showPage('leaderboard',this)">Papan Skor</button>
+    <button class="nav-tab" onclick="showPage('badges',this)">Badge</button>
+  </div>
+  <div class="xp-bar-nav">
+    <span class="xp-label" id="nav-xp">1240 XP</span>
+    <div class="xp-track"><div class="xp-fill" id="nav-xp-bar"></div></div>
+    <span style="font-size:12px;color:var(--text2)">Lv.7</span>
+  </div>
+</nav>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="hero">
+    <div class="hero-left">
+      <h1>Selamat Datang, Ahli Kimia! 🧪</h1>
+      <p>Lanjutkan petualangan kimia kamu hari ini</p>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-val" id="stat-pts">2,840</div><div class="hstat-lbl">Poin Total</div></div>
+      <div class="hstat"><div class="hstat-val" id="stat-lvl">7</div><div class="hstat-lbl">Level</div></div>
+      <div class="hstat"><div class="hstat-val" id="stat-streak">5🔥</div><div class="hstat-lbl">Streak</div></div>
+      <div class="hstat"><div class="hstat-val" id="stat-quest">12</div><div class="hstat-lbl">Quest Selesai</div></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">⚡ Quest Aktif</span>
+        <span class="card-badge badge-cyan">3 berjalan</span>
+      </div>
+      <div class="quest-item active-q">
+        <div class="quest-icon qi-cyan">⚛️</div>
+        <div class="quest-info">
+          <div class="quest-name">Struktur Atom & Elektron</div>
+          <div class="quest-sub">Kimia Dasar • Level 5</div>
+          <div class="prog-bar"><div class="prog-fill pf-cyan" style="width:75%"></div></div>
+        </div>
+        <div class="quest-reward">+150 XP</div>
+      </div>
+      <div class="quest-item">
+        <div class="quest-icon qi-purple">🧬</div>
+        <div class="quest-info">
+          <div class="quest-name">Ikatan Kovalen & Ionik</div>
+          <div class="quest-sub">Kimia Anorganik • Level 6</div>
+          <div class="prog-bar"><div class="prog-fill pf-purple" style="width:40%"></div></div>
+        </div>
+        <div class="quest-reward">+200 XP</div>
+      </div>
+      <div class="quest-item">
+        <div class="quest-icon qi-green">🌿</div>
+        <div class="quest-info">
+          <div class="quest-name">Senyawa Organik Dasar</div>
+          <div class="quest-sub">Kimia Organik • Level 7</div>
+          <div class="prog-bar"><div class="prog-fill pf-green" style="width:20%"></div></div>
+        </div>
+        <div class="quest-reward">+250 XP</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🗺️ Jalur Level</span>
+        <span class="card-badge badge-purple">Lv 7 / 20</span>
+      </div>
+      <div class="level-path">
+        <div class="lv-node"><div class="lv-circle done" title="Selesai">1</div><div class="lv-label">Atom</div></div>
+        <div class="lv-connector done"></div>
+        <div class="lv-node"><div class="lv-circle done" title="Selesai">2</div><div class="lv-label">Mol</div></div>
+        <div class="lv-connector done"></div>
+        <div class="lv-node"><div class="lv-circle done" title="Selesai">3</div><div class="lv-label">Ikatan</div></div>
+        <div class="lv-connector done"></div>
+        <div class="lv-node"><div class="lv-circle done">4</div><div class="lv-label">Reaksi</div></div>
+        <div class="lv-connector done"></div>
+        <div class="lv-node"><div class="lv-circle done">5</div><div class="lv-label">Larutan</div></div>
+        <div class="lv-connector done"></div>
+        <div class="lv-node"><div class="lv-circle done">6</div><div class="lv-label">Asam</div></div>
+        <div class="lv-connector done"></div>
+        <div class="lv-node"><div class="lv-circle current">7</div><div class="lv-label">Organik</div></div>
+        <div class="lv-connector"></div>
+        <div class="lv-node"><div class="lv-circle locked">8</div><div class="lv-label">Termo</div></div>
+        <div class="lv-connector"></div>
+        <div class="lv-node"><div class="lv-circle locked">9</div><div class="lv-label">Redoks</div></div>
+        <div class="lv-connector"></div>
+        <div class="lv-node"><div class="lv-circle locked">10</div><div class="lv-label">Nuklir</div></div>
+      </div>
+      <div style="margin-top:1rem">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px">
+          <span>Progress ke Level 8</span><span style="color:var(--accent)">62%</span>
+        </div>
+        <div class="prog-bar" style="height:8px;background:var(--bg3);border-radius:4px">
+          <div class="prog-fill pf-purple" style="width:62%;height:100%;border-radius:4px;background:linear-gradient(90deg,#7c3aed,var(--accent))"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card" style="grid-column:span 2">
+      <div class="card-header">
+        <span class="card-title">🏆 Peringkat Teratas</span>
+        <span class="card-badge badge-amber">Top 10</span>
+      </div>
+      <div class="lb-row"><div class="lb-rank gold">1</div><div class="lb-avatar" style="background:rgba(251,191,36,0.2);color:#fbbf24">RK</div><div class="lb-name">Raka Pratama<small>Level 14 • Ahli Kimia</small></div><div class="lb-pts">5,210</div></div>
+      <div class="lb-row"><div class="lb-rank silver">2</div><div class="lb-avatar" style="background:rgba(148,163,184,0.2);color:#94a3b8">SA</div><div class="lb-name">Sari Amelia<small>Level 12 • Alkimis</small></div><div class="lb-pts">4,890</div></div>
+      <div class="lb-row"><div class="lb-rank bronze">3</div><div class="lb-avatar" style="background:rgba(205,124,78,0.15);color:#cd7c4e">DH</div><div class="lb-name">Dian Hakim<small>Level 11 • Molekuler</small></div><div class="lb-pts">4,320</div></div>
+      <div class="lb-row me"><div class="lb-rank" style="color:var(--accent)">7</div><div class="lb-avatar" style="background:rgba(0,212,255,0.15);color:var(--accent)">KM</div><div class="lb-name">Kamu 🏅<small>Level 7 • Peneliti</small></div><div class="lb-pts">2,840</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🔬 Molekul Hari Ini</span>
+      </div>
+      <div style="text-align:center;margin-bottom:8px">
+        <span style="font-size:12px;color:var(--accent);font-weight:600;letter-spacing:1px">H₂O — Air</span>
+      </div>
+      <div class="molecule">
+        <div class="atom atom-H">H</div>
+        <div class="bond"></div>
+        <div class="atom atom-O">O</div>
+        <div class="bond"></div>
+        <div class="atom atom-H">H</div>
+      </div>
+      <div style="font-size:11px;color:var(--text2);text-align:center;margin-top:8px">Massa molar: 18.015 g/mol<br>Sudut ikatan: 104.5°</div>
+      <button class="opt-btn" style="width:100%;margin-top:12px;text-align:center;border-color:rgba(0,212,255,0.2)" onclick="nextMolecule()">Molekul Berikutnya →</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUESTS PAGE -->
+<div class="page" id="page-quests">
+  <div style="margin-bottom:1.5rem">
+    <h2 style="font-family:'Orbitron',monospace;font-size:1.3rem;color:#fff;margin-bottom:4px">⚗ Quest Kimia</h2>
+    <p style="color:var(--text2);font-size:14px">Selesaikan quest untuk naik level dan dapatkan badge eksklusif</p>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="card-badge badge-cyan" style="display:inline-block;margin-bottom:12px;padding:6px 14px;font-size:13px">🔓 Tersedia (4)</div>
+      <div id="quest-list-available"></div>
+    </div>
+    <div>
+      <div class="card-badge badge-green" style="display:inline-block;margin-bottom:12px;padding:6px 14px;font-size:13px">✅ Selesai (12)</div>
+      <div id="quest-list-done"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHALLENGE PAGE -->
+<div class="page" id="page-challenge">
+  <div style="margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <h2 style="font-family:'Orbitron',monospace;font-size:1.3rem;color:#fff;margin-bottom:4px">⚡ Tantangan Harian</h2>
+      <p style="color:var(--text2);font-size:14px">Selesaikan tantangan harian untuk menjaga streak kamu!</p>
+    </div>
+    <div class="streak-badge">🔥 <span id="streak-count">5</span> Hari Streak</div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="timer-row">
+        <div>
+          <div style="font-size:11px;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Soal <span id="q-num">1</span> dari 5</div>
+          <div style="display:flex;gap:6px" id="q-dots"></div>
+        </div>
+        <div class="timer-display" id="timer-display">01:30</div>
+      </div>
+      <div class="challenge-box">
+        <div class="challenge-q" id="challenge-q">Memuat soal...</div>
+        <div class="challenge-opts" id="challenge-opts"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem">
+        <span style="font-size:12px;color:var(--text2)">Benar: <span id="correct-count" style="color:var(--accent3);font-weight:700">0</span> / 5</span>
+        <button class="opt-btn" style="padding:8px 16px;background:rgba(124,58,237,0.15);border-color:rgba(124,58,237,0.3);color:#a78bfa" onclick="nextQuestion()" id="next-btn" disabled>Soal Berikutnya →</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">📅 Riwayat Tantangan</span></div>
+      <div id="challenge-history"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD PAGE -->
+<div class="page" id="page-leaderboard">
+  <div style="margin-bottom:1.5rem">
+    <h2 style="font-family:'Orbitron',monospace;font-size:1.3rem;color:#fff;margin-bottom:4px">🏆 Papan Peringkat</h2>
+    <p style="color:var(--text2);font-size:14px">Bersaing dengan teman dan raih posisi teratas!</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">🌍 Global</span><span class="card-badge badge-amber">Minggu ini</span></div>
+      <div id="lb-global"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">👥 Teman</span><span class="card-badge badge-cyan">5 teman</span></div>
+      <div id="lb-friends"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BADGES PAGE -->
+<div class="page" id="page-badges">
+  <div style="margin-bottom:1.5rem">
+    <h2 style="font-family:'Orbitron',monospace;font-size:1.3rem;color:#fff;margin-bottom:4px">🏅 Koleksi Badge</h2>
+    <p style="color:var(--text2);font-size:14px">Kamu memiliki <strong style="color:var(--accent)">8</strong> dari 24 badge</p>
+  </div>
+  <div class="card">
+    <div class="badge-grid" id="badge-grid"></div>
+  </div>
+</div>
+
+</div>
+
+<div class="notif" id="notif">
+  <div class="notif-title" id="notif-title">🎉 Badge Baru!</div>
+  <div class="notif-msg" id="notif-msg">Kamu mendapatkan badge Molekuler!</div>
+</div>
+
+<script>
+// Stars
+const starsEl=document.getElementById('stars');
+for(let i=0;i<60;i++){
+  const s=document.createElement('div');s.className='star';
+  s.style.cssText=`width:${Math.random()*2+1}px;height:${s.style.width};top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;opacity:${Math.random()*0.5+0.1}`;
+  starsEl.appendChild(s);
+}
+
+// State
+let totalPts=2840,streak=5,correctCount=0,qIndex=0,timerSec=90,timerInt=null,answered=false;
+
+// Page nav
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='challenge')startChallenge();
+}
+
+// Points flash
+function flashPts(x,y,pts){
+  const el=document.createElement('div');
+  el.className='pts-flash';el.textContent='+'+pts+' XP';
+  el.style.cssText=`left:${x}px;top:${y}px`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1200);
+}
+
+// Notification
+function showNotif(title,msg){
+  const n=document.getElementById('notif');
+  document.getElementById('notif-title').textContent=title;
+  document.getElementById('notif-msg').textContent=msg;
+  n.classList.add('show');
+  setTimeout(()=>n.classList.remove('show'),3000);
+}
+
+// Quests data
+const quests=[
+  {name:'Tabel Periodik Lengkap',sub:'Kimia Dasar • Level 3',icon:'⚗️',col:'cyan',xp:100,prog:100,done:true},
+  {name:'Hukum Avogadro',sub:'Kimia Dasar • Level 4',icon:'🔢',col:'cyan',xp:120,prog:100,done:true},
+  {name:'Struktur Atom & Elektron',sub:'Kimia Dasar • Level 5',icon:'⚛️',col:'cyan',xp:150,prog:75,done:false},
+  {name:'Ikatan Kovalen & Ionik',sub:'Kimia Anorganik • Level 6',icon:'🧬',col:'purple',xp:200,prog:40,done:false},
+  {name:'Senyawa Organik Dasar',sub:'Kimia Organik • Level 7',icon:'🌿',col:'green',xp:250,prog:20,done:false},
+  {name:'Reaksi Asam-Basa',sub:'Kimia Larutan • Level 5',icon:'🧪',col:'amber',xp:180,prog:0,done:false},
+];
+function renderQuests(){
+  const avail=document.getElementById('quest-list-available');
+  const done=document.getElementById('quest-list-done');
+  avail.innerHTML='';done.innerHTML='';
+  quests.forEach((q,i)=>{
+    const html=`<div class="quest-item${q.done?'':' active-q'}" onclick="clickQuest(${i},event)">
+      <div class="quest-icon qi-${q.col}">${q.icon}</div>
+      <div class="quest-info">
+        <div class="quest-name">${q.name}</div>
+        <div class="quest-sub">${q.sub}</div>
+        <div class="prog-bar"><div class="prog-fill pf-${q.col}" style="width:${q.prog}%"></div></div>
+      </div>
+      <div class="quest-reward">+${q.xp} XP</div>
+    </div>`;
+    (q.done?done:avail).insertAdjacentHTML('beforeend',html);
+  });
+}
+function clickQuest(i,e){
+  const q=quests[i];
+  if(!q.done){
+    flashPts(e.clientX,e.clientY,20);
+    q.prog=Math.min(100,q.prog+25);
+    if(q.prog===100){q.done=true;totalPts+=q.xp;updateStats();showNotif('✅ Quest Selesai!',q.name+' berhasil diselesaikan!')}
+    renderQuests();
+  }
+}
+renderQuests();
+
+// Leaderboard
+const lbData=[
+  {rank:1,init:'RK',name:'Raka Pratama',sub:'Lv 14 • Ahli Kimia',pts:5210,col:'rgba(251,191,36,0.2)',tc:'#fbbf24'},
+  {rank:2,init:'SA',name:'Sari Amelia',sub:'Lv 12 • Alkimis',pts:4890,col:'rgba(148,163,184,0.2)',tc:'#94a3b8'},
+  {rank:3,init:'DH',name:'Dian Hakim',sub:'Lv 11 • Molekuler',pts:4320,col:'rgba(205,124,78,0.15)',tc:'#cd7c4e'},
+  {rank:4,init:'BY',name:'Budi Yanto',sub:'Lv 10 • Peneliti',pts:3750,col:'rgba(0,212,255,0.15)',tc:'#00d4ff'},
+  {rank:5,init:'NI',name:'Nisa Indira',sub:'Lv 9 • Pelajar',pts:3200,col:'rgba(16,185,129,0.15)',tc:'#10b981'},
+  {rank:6,init:'FZ',name:'Faiz Zaki',sub:'Lv 8 • Pelajar',pts:3020,col:'rgba(124,58,237,0.15)',tc:'#a78bfa'},
+  {rank:7,init:'KM',name:'Kamu 🏅',sub:'Lv 7 • Peneliti',pts:2840,col:'rgba(0,212,255,0.15)',tc:'var(--accent)',isMe:true},
+  {rank:8,init:'TA',name:'Tia Anggun',sub:'Lv 7 • Pelajar',pts:2610,col:'rgba(245,158,11,0.15)',tc:'#f59e0b'},
+];
+const rankClass=['gold','silver','bronze'];
+function renderLB(){
+  const gl=document.getElementById('lb-global');
+  gl.innerHTML=lbData.map(d=>`<div class="lb-row${d.isMe?' me':''}">
+    <div class="lb-rank${d.rank<=3?' '+rankClass[d.rank-1]:''}">${d.rank}</div>
+    <div class="lb-avatar" style="background:${d.col};color:${d.tc}">${d.init}</div>
+    <div class="lb-name">${d.name}<small>${d.sub}</small></div>
+    <div class="lb-pts">${d.pts.toLocaleString()}</div>
+  </div>`).join('');
+  const friends=[lbData[0],lbData[2],lbData[6],lbData[4],lbData[7]].sort((a,b)=>b.pts-a.pts);
+  document.getElementById('lb-friends').innerHTML=friends.map((d,i)=>`<div class="lb-row${d.isMe?' me':''}">
+    <div class="lb-rank${i===0?' gold':i===1?' silver':i===2?' bronze':''}">${i+1}</div>
+    <div class="lb-avatar" style="background:${d.col};color:${d.tc}">${d.init}</div>
+    <div class="lb-name">${d.name}<small>${d.sub}</small></div>
+    <div class="lb-pts">${d.pts.toLocaleString()}</div>
+  </div>`).join('');
+}
+renderLB();
+
+// Badges
+const badges=[
+  {emoji:'⚗️',name:'Alkimis Pemula',desc:'Selesaikan quest pertama',unlocked:true},
+  {emoji:'⚛️',name:'Pecinta Atom',desc:'Kuasai materi atom',unlocked:true},
+  {emoji:'💧',name:'Maestro H₂O',desc:'Pelajari 10 molekul',unlocked:true},
+  {emoji:'🔥',name:'Panas Reaksi',desc:'Selesaikan termokim',unlocked:false},
+  {emoji:'🧪',name:'Lab Expert',desc:'10 tantangan harian',unlocked:true},
+  {emoji:'🏆',name:'Top 10',desc:'Masuk papan teratas',unlocked:true},
+  {emoji:'🔢',name:'Mol Master',desc:'Kuasai konsep mol',unlocked:true},
+  {emoji:'💡',name:'Eureka!',desc:'Jawab 5 soal tanpa salah',unlocked:false},
+  {emoji:'🌿',name:'Organik Lover',desc:'Mulai kimia organik',unlocked:true},
+  {emoji:'⚡',name:'Speed Chem',desc:'Jawab soal < 10 detik',unlocked:false},
+  {emoji:'🧬',name:'Bond Breaker',desc:'Kuasai jenis ikatan',unlocked:false},
+  {emoji:'🔬',name:'Microscopist',desc:'Selesaikan 5 quest',unlocked:false},
+  {emoji:'🌊',name:'Larutan Pro',desc:'Kuasai bab larutan',unlocked:false},
+  {emoji:'🏅',name:'Streak 7 Hari',desc:'7 hari berturut-turut',unlocked:false},
+  {emoji:'💎',name:'Kimia Sejati',desc:'Capai level 15',unlocked:false},
+  {emoji:'🚀',name:'Turbo Learner',desc:'3 quest dalam 1 hari',unlocked:false},
+];
+function renderBadges(){
+  document.getElementById('badge-grid').innerHTML=badges.map(b=>`
+    <div class="badge-card${b.unlocked?'':' locked'}" onclick="clickBadge('${b.name}','${b.desc}',${b.unlocked})">
+      <span class="badge-emoji">${b.emoji}</span>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-desc">${b.desc}</div>
+    </div>`).join('');
+}
+function clickBadge(name,desc,unlocked){
+  if(unlocked)showNotif('🏅 '+name,desc);
+  else showNotif('🔒 Terkunci',desc+' untuk membuka badge ini');
+}
+renderBadges();
+
+// Challenges
+const questions=[
+  {q:'Unsur dengan nomor atom 6 adalah?',opts:['Karbon (C)','Oksigen (O)','Nitrogen (N)','Belerang (S)'],ans:0},
+  {q:'Rumus kimia asam sulfat adalah?',opts:['HCl','H₂SO₄','H₂O','NaOH'],ans:1},
+  {q:'Berapa massa atom relatif (Ar) besi (Fe)?',opts:['27','40','56','65'],ans:2},
+  {q:'Ikatan yang terbentuk antara atom dengan perbedaan elektronegativitas besar disebut?',opts:['Ikatan kovalen','Ikatan hidrogen','Ikatan ionik','Ikatan logam'],ans:2},
+  {q:'Gas yang paling banyak di atmosfer bumi adalah?',opts:['Oksigen','Karbon Dioksida','Nitrogen','Argon'],ans:2},
+];
+const challengeHistory=[
+  {day:'Kemarin',score:'4/5',pts:180,pass:true},
+  {day:'2 hari lalu',score:'5/5',pts:250,pass:true},
+  {day:'3 hari lalu',score:'3/5',pts:120,pass:false},
+  {day:'4 hari lalu',score:'5/5',pts:250,pass:true},
+  {day:'5 hari lalu',score:'4/5',pts:180,pass:true},
+];
+
+function renderChallengeHistory(){
+  document.getElementById('challenge-history').innerHTML=challengeHistory.map(h=>`
+    <div class="quest-item" style="cursor:default">
+      <div class="quest-icon ${h.pass?'qi-green':'qi-amber'}">${h.pass?'✅':'⚠️'}</div>
+      <div class="quest-info"><div class="quest-name">${h.day}</div><div class="quest-sub">Skor: ${h.score}</div></div>
+      <div class="quest-reward" style="color:${h.pass?'var(--accent3)':'var(--accent4)'}">+${h.pts}</div>
+    </div>`).join('');
+}
+renderChallengeHistory();
+
+function startChallenge(){
+  qIndex=0;correctCount=0;answered=false;
+  document.getElementById('correct-count').textContent='0';
+  loadQuestion();
+  startTimer();
+}
+
+function loadQuestion(){
+  const q=questions[qIndex];
+  document.getElementById('q-num').textContent=qIndex+1;
+  document.getElementById('challenge-q').textContent=q.q;
+  const dots=document.getElementById('q-dots');
+  dots.innerHTML=questions.map((_,i)=>`<div style="width:20px;height:4px;border-radius:2px;background:${i<qIndex?'var(--accent3)':i===qIndex?'var(--accent)':'var(--bg4)'}"></div>`).join('');
+  const opts=document.getElementById('challenge-opts');
+  opts.innerHTML=q.opts.map((o,i)=>`<button class="opt-btn" onclick="answerQ(${i},event)">${String.fromCharCode(65+i)}. ${o}</button>`).join('');
+  document.getElementById('next-btn').disabled=true;
+  answered=false;
+  timerSec=90;
+}
+
+function answerQ(i,e){
+  if(answered)return;
+  answered=true;
+  clearInterval(timerInt);
+  const q=questions[qIndex];
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach((b,idx)=>{
+    if(idx===q.ans)b.classList.add('correct');
+    else if(idx===i)b.classList.add('wrong');
+    b.disabled=true;
+  });
+  if(i===q.ans){
+    correctCount++;
+    document.getElementById('correct-count').textContent=correctCount;
+    flashPts(e.clientX,e.clientY,50);
+    totalPts+=50;
+    updateStats();
+  }
+  document.getElementById('next-btn').disabled=false;
+}
+
+function nextQuestion(){
+  qIndex++;
+  if(qIndex>=questions.length){
+    const bonus=correctCount*10;
+    totalPts+=bonus;
+    updateStats();
+    showNotif('🏆 Tantangan Selesai!','Skor: '+correctCount+'/5 • +'+bonus+' bonus XP');
+    document.getElementById('challenge-q').textContent='🎉 Tantangan harian selesai! Skor: '+correctCount+'/5';
+    document.getElementById('challenge-opts').innerHTML='';
+    document.getElementById('next-btn').disabled=true;
+    clearInterval(timerInt);
+    return;
+  }
+  loadQuestion();
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInt);
+  timerSec=90;
+  updateTimerDisplay();
+  timerInt=setInterval(()=>{
+    timerSec--;
+    updateTimerDisplay();
+    if(timerSec<=0){clearInterval(timerInt);if(!answered)answerQ(-1,{clientX:400,clientY:300});}
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const m=Math.floor(timerSec/60).toString().padStart(2,'0');
+  const s=(timerSec%60).toString().padStart(2,'0');
+  const el=document.getElementById('timer-display');
+  if(el){el.textContent=m+':'+s;el.style.color=timerSec<20?'var(--accent5)':timerSec<40?'var(--accent4)':'var(--accent4)';}
+}
+
+// Molecules
+const molecules=[
+  {name:'H₂O — Air',html:'<div class="atom atom-H">H</div><div class="bond"></div><div class="atom atom-O">O</div><div class="bond"></div><div class="atom atom-H">H</div>',info:'Massa molar: 18.015 g/mol<br>Sudut ikatan: 104.5°'},
+  {name:'CO₂ — Karbon Dioksida',html:'<div class="atom atom-O">O</div><div class="double-bond"><span></span><span></span></div><div class="atom atom-C">C</div><div class="double-bond"><span></span><span></span></div><div class="atom atom-O">O</div>',info:'Massa molar: 44.01 g/mol<br>Bentuk: linear'},
+  {name:'NH₃ — Amonia',html:'<div class="atom atom-H">H</div><div class="bond"></div><div class="atom atom-O" style="background:rgba(148,163,184,0.2);border-color:rgba(148,163,184,0.4);color:#cbd5e1">N</div><div class="bond"></div><div class="atom atom-H">H</div>',info:'Massa molar: 17.031 g/mol<br>Bentuk: trigonal piramidal'},
+];
+let molIdx=0;
+function nextMolecule(){
+  molIdx=(molIdx+1)%molecules.length;
+  const m=molecules[molIdx];
+  document.querySelector('.molecule').innerHTML=m.html;
+  document.querySelector('.molecule').previousElementSibling.querySelector('span').textContent=m.name;
+}
+
+// Stats update
+function updateStats(){
+  document.getElementById('stat-pts').textContent=totalPts.toLocaleString();
+  document.getElementById('nav-xp').textContent=totalPts+' XP';
+}
+
+// Render challenge history on load
+document.querySelector('[onclick*="challenge"]') && renderChallengeHistory();
+</script>
+</body>
+</html>
